@@ -1,0 +1,8 @@
+{
+  "name": "Copy of LicenseGuard AI Admin",
+  "description": "全功能的软件授权管理后台。支持 License 颁发、管理、吊销，提供 Python 集成指南，并集成了 AI 辅助分析功能。",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

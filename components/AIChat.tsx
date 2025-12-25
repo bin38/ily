@@ -35,7 +35,6 @@ const AIChat: React.FC = () => {
       
       setMessages(prev => [...prev, modelMsg]);
     } catch (e) {
-      // Error handled in service, but UI update fallback
       setMessages(prev => [...prev, { id: Date.now().toString(), role: 'model', text: "抱歉，网络连接出现问题。" }]);
     } finally {
       setIsThinking(false);
@@ -43,12 +42,18 @@ const AIChat: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto h-[600px] bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+    <div className="max-w-4xl mx-auto h-[600px] bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden animate-fadeIn">
       {/* Header */}
       <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
         <div>
           <h2 className="font-semibold text-slate-800">智能客服助手</h2>
-          <p className="text-xs text-slate-500">由 Gemini 3 Pro 驱动</p>
+          <p className="text-xs text-slate-500 flex items-center gap-1">
+             {thinkingMode ? (
+               <><span className="w-2 h-2 rounded-full bg-indigo-500"></span> Pro (深度思考)</>
+             ) : (
+               <><span className="w-2 h-2 rounded-full bg-green-500"></span> Flash Lite (极速响应)</>
+             )}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <label className="text-xs font-medium text-slate-600 cursor-pointer select-none" htmlFor="thinking-mode">
@@ -74,11 +79,11 @@ const AIChat: React.FC = () => {
                 : 'bg-white text-slate-700 border border-slate-100 rounded-bl-none'
             }`}>
               {msg.isThinking && (
-                 <div className="mb-2 text-xs uppercase tracking-wider font-bold text-indigo-500 flex items-center gap-1">
+                 <div className="mb-2 text-xs uppercase tracking-wider font-bold text-indigo-500 flex items-center gap-1 border-b border-indigo-100 pb-1">
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    深度思考中
+                    Gemini Thinking
                  </div>
               )}
               <div className="whitespace-pre-wrap leading-relaxed text-sm">
@@ -90,9 +95,18 @@ const AIChat: React.FC = () => {
         {isThinking && (
            <div className="flex justify-start">
              <div className="bg-white text-slate-500 border border-slate-100 rounded-2xl rounded-bl-none px-5 py-3 shadow-sm flex items-center gap-2">
-               <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-               <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-               <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+               {thinkingMode ? (
+                   <>
+                       <div className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></div>
+                       <span className="text-xs text-indigo-500 font-medium">深度思考中...</span>
+                   </>
+               ) : (
+                   <>
+                        <div className="w-2 h-2 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                        <div className="w-2 h-2 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                        <div className="w-2 h-2 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                   </>
+               )}
              </div>
            </div>
         )}
@@ -107,7 +121,7 @@ const AIChat: React.FC = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="询问关于授权策略的问题..."
+            placeholder={thinkingMode ? "输入复杂问题，例如：如何设计防篡改的 JWT 验证流程？" : "输入简单问题，例如：如何创建新授权？"}
             className="flex-1 px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             disabled={isThinking}
           />
